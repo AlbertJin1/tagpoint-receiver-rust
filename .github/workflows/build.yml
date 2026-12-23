@@ -1,0 +1,20 @@
+name: Build TagPoint Service exe
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: .\build.bat
+        shell: cmd
+      - run: npm run check
+      - run: cargo test --release
+        working-directory: src-tauri
+      - run: node tests/e2e.mjs publish/TagPointTray.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: TagPointTray, path: publish/ }
